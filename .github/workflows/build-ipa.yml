@@ -1,0 +1,40 @@
+name: Build unsigned IPA (no Mac needed)
+
+# Builds PerchanceLocal on GitHub's Mac runners without any signing.
+# SideStore re-signs the .ipa with your own Apple ID on install.
+# Free GitHub accounts get plenty of minutes for this (a build takes ~3 min).
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build .app without signing
+        run: |
+          xcodebuild -project PerchanceLocal.xcodeproj -target PerchanceLocal \
+            -configuration Release -derivedDataPath build \
+            -destination 'generic/platform=iOS' build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned .ipa
+        run: |
+          APP="build/Build/Products/Release-iphoneos/PerchanceLocal.app"
+          test -d "$APP" || { echo "APP NOT FOUND:"; find build -maxdepth 4; exit 1; }
+          rm -rf Payload PerchanceLocal-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry PerchanceLocal-unsigned.ipa Payload
+
+      - name: Upload .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: PerchanceLocal-unsigned-ipa
+          path: PerchanceLocal-unsigned.ipa
