@@ -17,10 +17,14 @@ jobs:
       - name: Xcode version
         run: xcodebuild -version
 
+      - name: Show files
+        run: ls -la && ls -la PerchanceLocal.xcodeproj && ls -la PerchanceLocal.xcodeproj/xcshareddata/xcschemes/ || true
+
       - name: Build .app without signing
         run: |
-          xcodebuild -project PerchanceLocal.xcodeproj -target PerchanceLocal \
-            -configuration Release -sdk iphoneos -derivedDataPath build build \
+          xcodebuild -project PerchanceLocal.xcodeproj -scheme PerchanceLocal \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=""
 
       - name: Package unsigned .ipa
