@@ -32,6 +32,20 @@ jobs:
         if: failure()
         run: grep -E "error:|BUILD FAILED|The following build commands failed|FAILED" build.log | head -60
 
+      - name: Check source for smart quotes
+        if: always()
+        run: python3 -c "t=open('PerchanceLocalApp.swift',encoding='utf-8').read(); bad=sorted(set(c for c in t if c in '“”‘’')); print('SMART QUOTES FOUND: ' + repr(bad) if bad else 'quotes OK (straight ASCII)')"
+
+      - name: Summarize errors
+        if: always()
+        run: |
+          {
+            echo "## Build errors (auto-extracted)"
+            echo '```'
+            grep -E "error:" build.log 2>/dev/null | head -30 || echo "(no error lines captured)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Package unsigned .ipa
         run: |
           APP="build/Build/Products/Release-iphoneos/PerchanceLocal.app"
