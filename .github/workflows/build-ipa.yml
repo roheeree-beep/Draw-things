@@ -22,10 +22,15 @@ jobs:
 
       - name: Build .app without signing
         run: |
+          set -o pipefail
           xcodebuild -project PerchanceLocal.xcodeproj -scheme PerchanceLocal \
             -configuration Release -destination 'generic/platform=iOS' \
             -derivedDataPath build build \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=""
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
+
+      - name: Show failing lines
+        if: failure()
+        run: grep -E "error:|BUILD FAILED|The following build commands failed|FAILED" build.log | head -60
 
       - name: Package unsigned .ipa
         run: |
