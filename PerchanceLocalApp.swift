@@ -262,7 +262,7 @@ private func jsStr(_ s: String) -> String {
       if ch.value < 0x20 {
         o += String(format: "\\u%04x", ch.value)
       } else {
-        o.append(Character(ch))
+        o.unicodeScalars.append(ch)
       }
     }
   }
