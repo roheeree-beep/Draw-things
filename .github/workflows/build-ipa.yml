@@ -20,8 +20,7 @@ jobs:
       - name: Build .app without signing
         run: |
           xcodebuild -project PerchanceLocal.xcodeproj -target PerchanceLocal \
-            -configuration Release -derivedDataPath build \
-            -destination 'generic/platform=iOS' build \
+            -configuration Release -sdk iphoneos -derivedDataPath build build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=""
 
       - name: Package unsigned .ipa
